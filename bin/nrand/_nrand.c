@@ -93,8 +93,12 @@ double nrandom(unsigned long *next)
 {
    static int sw = 0;
    static double r1, r2, s;
+   static unsigned long next_sw;
 
-   if (sw == 0) {
+   /* The second value of a pair belongs to the sequence that made it.
+      If *next has changed since (a new seed or another sequence),
+      start a new pair, so results never depend on earlier calls. */
+   if (sw == 0 || *next != next_sw) {
       sw = 1;
       do {
          r1 = 2 * rnd(next) - 1;
@@ -103,6 +107,7 @@ double nrandom(unsigned long *next)
       }
       while (s > 1 || s == 0);
       s = sqrt(-2 * log(s) / s);
+      next_sw = *next;
       return (r1 * s);
    } else {
       sw = 0;
